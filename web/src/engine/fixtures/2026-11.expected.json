@@ -1,17 +1,17 @@
 {
- "total": 677000,
+ "total": 593000,
  "billing_month": "2026-12",
  "warnings": [],
  "actions": [
   {
    "id": "cat:배달",
-   "text": "배달 18.6만 원 → 10.6만 원 이하로",
-   "saving": 80000,
+   "text": "배달 10.2만 원 → 5.1만 원 이하로",
+   "saving": 51000,
    "rule": {
     "metric": "amount",
     "category": "배달",
-    "max": 106000,
-    "baseline": 186000
+    "max": 51000,
+    "baseline": 102000
    }
   },
   {
@@ -43,12 +43,12 @@
   "sub:유튜브프리미엄",
   "cat:편의점"
  ],
- "next_total": 733050,
+ "next_total": 691050,
  "grading": [
   {
    "id": "cat:배달",
-   "status": "못 지킴",
-   "actual": 186000
+   "status": "지킴",
+   "actual": 102000
   },
   {
    "id": "cat:카페",

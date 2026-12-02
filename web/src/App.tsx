@@ -22,7 +22,12 @@ type Phase = "upload" | "goals" | "next" | "badges" | "collection";
 
 const monthOf = (r: Report | null) => (r?.period[0] ? `${+r.period[0].slice(5, 7)}월` : "");
 const catOf = (a: Action) => (a.rule.metric === "amount" ? a.rule.category ?? a.text : a.text);
-const snap = (v: number, max: number) => Math.max(0, Math.min(max, Math.round(v / STEP) * STEP));
+/** 목표를 5,000원 단위로 맞춘다. 반올림하면 현재 금액 이상이 될 때는 한 단계 아래로 (줄이는 금액이 0원이 되지 않게) */
+const snap = (v: number, max: number) => {
+  let t = Math.round(v / STEP) * STEP;
+  if (t >= max && max > 0) t = Math.floor((max - 1) / STEP) * STEP;
+  return Math.max(0, t);
+};
 
 function load<T>(k: string, fallback: T): T {
   try { const raw = localStorage.getItem(k); return raw ? (JSON.parse(raw) as T) : fallback; } catch { return fallback; }
