@@ -67,10 +67,19 @@ if __name__ == "__main__":
     draw(HERE / "statement_2026-10.pdf", "가상카드 2026년 11월 청구 명세서",
          "이용기간 2026.10.01 ~ 2026.10.31", oct_rows, oct_inst)
 
+    # 11월 (첫 채점 2/3): 배달은 토요일만 → 지킴, 카페 이틀에 한 번 → 지킴, 편의점은 그대로 → 못 지킴
     nov_rows = [r for r in month_rows(2026, 11, True, 2, [("유튜브프리미엄", 14900)],
                                       [(date(2026, 11, 14), "을지로 노가리집", 38000)])
-                if not (r[1] == "배달의민족" and r[0].day % 3 == 0)]
+                if not (r[1] == "배달의민족" and r[0].weekday() != 5)]
     nov_inst = [(date(2026, 9, 2), "삼성전자 디지털프라자", 1200000, "3/6", 200000)]
     draw(HERE / "statement_2026-11.pdf", "가상카드 2026년 12월 청구 명세서",
          "이용기간 2026.11.01 ~ 2026.11.30", nov_rows, nov_inst)
+    # 12월 (두 번째 채점 3/3 → "완벽한 달"): 배달 두 번, 카페 사흘에 한 번, 편의점 두 번, 유튜브 해지
+    dec_rows = [r for r in month_rows(2026, 12, True, 3, [],
+                                      [(date(2026, 12, 18), "을지로 노가리집", 45000)])
+                if not (r[1] == "배달의민족" and r[0].day not in (6, 13))
+                and not (r[1] == "GS25 역삼점" and r[0].day > 10)]
+    dec_inst = [(date(2026, 9, 2), "삼성전자 디지털프라자", 1200000, "4/6", 200000)]
+    draw(HERE / "statement_2026-12.pdf", "가상카드 2027년 1월 청구 명세서",
+         "이용기간 2026.12.01 ~ 2026.12.31", dec_rows, dec_inst)
     print("created", *HERE.glob("statement_*.pdf"))

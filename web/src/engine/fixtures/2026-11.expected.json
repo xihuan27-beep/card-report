@@ -1,0 +1,64 @@
+{
+ "total": 593000,
+ "billing_month": "2026-12",
+ "warnings": [],
+ "actions": [
+  {
+   "id": "cat:배달",
+   "text": "배달 10.2만 원 → 5.1만 원 이하로",
+   "saving": 51000,
+   "rule": {
+    "metric": "amount",
+    "category": "배달",
+    "max": 51000,
+    "baseline": 102000
+   }
+  },
+  {
+   "id": "cat:카페",
+   "text": "카페 6.7만 원 → 4.3만 원 이하로",
+   "saving": 24100,
+   "rule": {
+    "metric": "amount",
+    "category": "카페",
+    "max": 43000,
+    "baseline": 67100
+   }
+  },
+  {
+   "id": "cat:편의점",
+   "text": "편의점 1.9만 원 → 1만 원 이하로",
+   "saving": 9200,
+   "rule": {
+    "metric": "amount",
+    "category": "편의점",
+    "max": 10000,
+    "baseline": 19200
+   }
+  }
+ ],
+ "findings": [
+  "cat:배달",
+  "cat:카페",
+  "sub:유튜브프리미엄",
+  "cat:편의점"
+ ],
+ "next_total": 691050,
+ "grading": [
+  {
+   "id": "cat:배달",
+   "status": "지킴",
+   "actual": 102000
+  },
+  {
+   "id": "cat:카페",
+   "status": "지킴",
+   "actual": 67100
+  },
+  {
+   "id": "cat:편의점",
+   "status": "못 지킴",
+   "actual": 19200
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "total": 497600,
+ "billing_month": "2027-01",
+ "warnings": [],
+ "actions": [
+  {
+   "id": "cat:카페",
+   "text": "카페 4.3만 원 → 2.4만 원 이하로",
+   "saving": 18700,
+   "rule": {
+    "metric": "amount",
+    "category": "카페",
+    "max": 24000,
+    "baseline": 42700
+   }
+  }
+ ],
+ "findings": [
+  "cat:카페"
+ ],
+ "next_total": 537850,
+ "grading": [
+  {
+   "id": "cat:배달",
+   "status": "지킴",
+   "actual": 48500
+  },
+  {
+   "id": "cat:카페",
+   "status": "지킴",
+   "actual": 42700
+  },
+  {
+   "id": "cat:편의점",
+   "status": "지킴",
+   "actual": 9600
+  }
+ ]
+}

@@ -20,9 +20,13 @@ def load_overrides(path: str | Path | None) -> dict[str, str]:
 
 def run(statement_path: str | Path, prev_report_path: str | Path | None = None,
         overrides_path: str | Path | None = None, use_llm: bool = False,
-        default_year: int | None = None) -> tuple[dict, Statement]:
-    prev = json.loads(Path(prev_report_path).read_text(encoding="utf-8")) if prev_report_path else None
-    stmt = parser.load_statement(statement_path, default_year, load_overrides(overrides_path), use_llm)
+        default_year: int | None = None, *, prev: dict | None = None,
+        overrides: dict[str, str] | None = None) -> tuple[dict, Statement]:
+    """prev/overrides는 파일 대신 메모리로 넘길 때 쓴다 (웹 화면)."""
+    if prev is None and prev_report_path:
+        prev = json.loads(Path(prev_report_path).read_text(encoding="utf-8"))
+    merged = {**load_overrides(overrides_path), **(overrides or {})}
+    stmt = parser.load_statement(statement_path, default_year, merged, use_llm)
 
     summary = patterns.summarize(stmt)
     findings = patterns.find_issues(stmt)
@@ -67,10 +71,13 @@ def render_markdown(r: dict) -> str:
         L += [f"이용기간 {r['period'][0]} ~ {r['period'][1]} · 청구 합계 **{r['summary']['total_billed']:,}원**", ""]
 
     if g := r.get("grading"):
-        L += [f"## 지난달({r['previous_month']}) 제안 이행 점수: **{g['score']}**", ""]
+        L += [f"## 지난달({r['previous_month']}) 제안 이행 점수: **{g['score']}**",
+              f"약속한 항목에서 지난달보다 **{g['saved_total']:,}원** 덜 썼습니다.", ""]
         for x in g["results"]:
             mark = {"지킴": "✅", "못 지킴": "❌"}.get(x["status"], "➖")
             L.append(f"- {mark} {x['text']}  \n  {x['detail']}")
+            if x.get("plan"):
+                L.append(f"  계획: {x['plan']}")
         L.append("")
     if fa := r.get("forecast_accuracy"):
         L += [f"지난달 예상 {fa['predicted']:,}원 → 실제 {fa['actual']:,}원 "
@@ -82,7 +89,7 @@ def render_markdown(r: dict) -> str:
     for i, a in enumerate(r["actions"], 1):
         L.append(f"{i}. **{a['text']}**  \n   예상 절감 {a['expected_saving']:,}원 · 근거 {a['basis']}")
     total_saving = sum(a["expected_saving"] for a in r["actions"])
-    L += ["", f"세 가지를 모두 지키면 약 **{total_saving:,}원**을 덜 씁니다 (가정: 횟수 40% 감축 × 평균 단가).", ""]
+    L += ["", f"세 가지를 모두 지키면 약 **{total_saving:,}원**을 덜 씁니다 (목표 금액 가정: 해당 거래 횟수 40% 감축 × 평균 단가).", ""]
 
     fc = r["forecast"]
     L += ["## 다음 명세서 예상 청구액", "",
