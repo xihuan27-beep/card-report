@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+
+# 실행 결과
+out/
+card_report_out/
+
+# 실제 카드 명세서와 그 결과물은 절대 커밋하지 않는다 (개인정보)
+private/*
+!private/README.txt
+*.real.pdf
+*.real.csv
