@@ -158,7 +158,7 @@ function Upload({ title, busy, demoLabel, onDemo, onFile, lead, extra }: {
 function PrevPromiseLoader({ onLoad }: { onLoad: (p: Report) => void }) {
   return (
     <label className="small-file">
-      지난달에 저장한 약속 파일(.json)이 있나요?
+      지난달에 저장한 약속 파일(.json)이 있나요? <span className="pick-file">파일 고르기</span>
       <input type="file" accept=".json" onChange={async (e) => {
         const f = e.target.files?.[0];
         if (f) try { onLoad(JSON.parse(await f.text())); } catch { /* 잘못된 파일은 무시 */ }
