@@ -9,13 +9,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { analyze, evidenceFor, won, type Input } from "./engine/analyze";
 import type { Action, GradeRow, Report } from "./engine/types";
+import { BadgeArt } from "./BadgeArt";
+import { badgesFor, firstPromiseBadge, LOCKED_PREVIEW, type Badge, type GradeEvent } from "./badges";
 
 const STEP = 5_000;
 const DEMO = ["2026-10", "2026-11", "2026-12"];
-const KEY = { promise: "card-promise:v2", badges: "card-badges:v1" };
+const KEY = { promise: "card-promise:v2", badges: "card-badges:v2", history: "card-history:v1" };
 
 type Phase = "upload" | "goals" | "next" | "badges" | "collection";
-interface Badge { id: string; month: string; category: string; amount: number }
 
 const monthOf = (r: Report | null) => (r?.period[0] ? `${+r.period[0].slice(5, 7)}월` : "");
 const catOf = (a: Action) => (a.rule.metric === "amount" ? a.rule.category ?? a.text : a.text);
@@ -44,6 +45,7 @@ export default function App() {
   const [promise, setPromise] = useState<Report | null>(saved?.promise ?? null);
   const [demoIdx, setDemoIdx] = useState<number | null>(saved?.demoIdx ?? null);
   const [badges, setBadges] = useState<Badge[]>(() => load<Badge[]>(KEY.badges, []));
+  const [history, setHistory] = useState<GradeEvent[]>(() => load<GradeEvent[]>(KEY.history, []));
   const [earned, setEarned] = useState<Badge[]>([]);
   const [back, setBack] = useState<Phase>("upload");
   const [busy, setBusy] = useState<string | null>(null);
@@ -66,16 +68,23 @@ export default function App() {
     setPromise(p);
     store(KEY.promise, { promise: p, demoIdx });
     const month = monthOf(p);
-    const kept: Badge[] = (p.grading?.results ?? []).filter((r) => r.status === "지킴")
-      .map((r) => ({ id: `${month}:${r.id}`, month, category: r.id.replace(/^cat:/, ""), amount: r.promised }));
-    const fresh = kept.filter((b) => !badges.some((x) => x.id === b.id));
+    let candidates: Badge[] = [];
+    if (p.grading && !history.some((e) => e.month === month)) {
+      candidates = badgesFor(month, p.grading, history);
+      const ev: GradeEvent = { month, judged: p.grading.judged, keptAmount: p.grading.keptAmount,
+        kept: p.grading.results.filter((r) => r.status === "지킴").map((r) => r.id.replace(/^cat:/, "")) };
+      const h = [...history, ev]; setHistory(h); store(KEY.history, h);
+    }
+    if (!badges.some((b) => b.kind === "first")) candidates.unshift(firstPromiseBadge(month));
+    const fresh = candidates.filter((b) => !badges.some((x) => x.id === b.id));
     if (fresh.length) { const all = [...badges, ...fresh]; setBadges(all); store(KEY.badges, all); }
-    setEarned(kept);
-    setPhase(kept.length ? "badges" : "next");
+    setEarned(fresh);
+    setPhase(fresh.length ? "badges" : "next");
   }
 
   function restart() {
-    store(KEY.promise, null);
+    store(KEY.promise, null); store(KEY.history, null); store(KEY.badges, null);
+    setHistory([]); setBadges([]);
     setPromise(null); setReport(null); setDemoIdx(null); setPhase("upload"); setError(null);
   }
 
@@ -293,19 +302,21 @@ function GoalRow({ n, a, result, target, onTarget, evidence }: {
 /* ───────── ⑤ 배지 획득 ───────── */
 function Earned({ badges, onCollection, onNext }: { badges: Badge[]; onCollection: () => void; onNext: () => void }) {
   const [toast, setToast] = useState<string | null>(null);
+  const onlyFirst = badges.every((b) => b.kind === "first");
   async function share() {
-    const text = `카드 약속 ○ ${badges.map((b) => `${b.month} ${b.category} 줄이기 성공`).join(" · ")}`;
+    const text = `카드 약속 ○ ${badges.map((b) => b.title).join(" · ")}`;
     try {
-      if (navigator.share) await navigator.share({ title: "약속을 지켰어요", text });
+      if (navigator.share) await navigator.share({ title: "카드 약속 배지", text });
       else { await navigator.clipboard.writeText(text); setToast("공유 문구를 복사했어요"); }
     } catch { /* 사용자가 취소 */ }
   }
   return (
     <section className="center">
-      <h1 className="title">약속을 지켰어요</h1>
-      <div className="badges">{badges.map((b) => <BadgeMark key={b.id} b={b} />)}</div>
+      <h1 className="title">{onlyFirst ? "첫 약속을 했어요" : "약속을 지켰어요"}</h1>
+      <p className="muted">배지 {badges.length}개를 받았어요</p>
+      <div className="badges">{badges.map((b, i) => <BadgeCard key={b.id} b={b} delay={i} />)}</div>
       <button className="btn primary wide" onClick={share}>친구와 공유하기</button>
-      <p className="note">금액은 빼고 배지만 공유됩니다.</p>
+      <p className="note">금액은 빼고 배지 이름만 공유됩니다.</p>
       {toast && <p className="toast" role="status">{toast}</p>}
       <button className="btn wide" onClick={onCollection}>모은 배지 보러가기</button>
       <button className="link save-link" onClick={onNext}>다음 달 명세서 넣으러 가기 →</button>
@@ -313,25 +324,26 @@ function Earned({ badges, onCollection, onNext }: { badges: Badge[]; onCollectio
   );
 }
 
-function BadgeMark({ b }: { b: Badge }) {
+function BadgeCard({ b, locked = false, delay = 0 }: { b: Omit<Badge, "month"> & { month?: string }; locked?: boolean; delay?: number }) {
   return (
-    <div className="badge-mark">
-      <div className="ring"><span className="m">{b.month}</span><span className="c">{b.category}</span></div>
-      <div className="cap">{b.month} {b.category} 줄이기 성공</div>
+    <div className={`badge-card ${locked ? "locked" : ""}`} style={{ animationDelay: `${delay * 120}ms` }}>
+      <BadgeArt badge={b} locked={locked} />
+      <div className="cap">{b.title}</div>
     </div>
   );
 }
 
 /* ───────── ⑥ 배지 모음 ───────── */
 function Collection({ badges, onBack }: { badges: Badge[]; onBack: () => void }) {
+  const lockedKinds = LOCKED_PREVIEW.filter((l) => !badges.some((b) => b.kind === l.kind));
   return (
-    <section className="center">
+    <section className="center wide-center">
       <h1 className="title">배지 모음</h1>
-      {badges.length ? (
-        <div className="badges grid">{badges.map((b) => <BadgeMark key={b.id} b={b} />)}</div>
-      ) : (
-        <p className="muted">아직 모은 배지가 없어요. 약속을 지키면 달마다 배지가 생깁니다.</p>
-      )}
+      <p className="muted">{badges.length ? `${badges.length}개 모았어요` : "아직 모은 배지가 없어요. 약속을 지키면 배지가 생깁니다."}</p>
+      <div className="badges grid">
+        {badges.map((b) => <BadgeCard key={b.id} b={b} />)}
+        {lockedKinds.map((b) => <BadgeCard key={b.id} b={b} locked />)}
+      </div>
       <button className="btn wide" onClick={onBack}>돌아가기</button>
     </section>
   );

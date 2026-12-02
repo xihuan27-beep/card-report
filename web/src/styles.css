@@ -1,17 +1,22 @@
 /* 카드 약속 — 영수증 종이 위에 채점하는 느낌.
-   잉크 한 색 + 형광펜 한 색 + 채점 빨간펜. 숫자는 모두 고정폭(tabular). */
+   강조 1순위 #0C2790 (버튼·채점 도장·핵심 숫자), 강조 2순위 #F2CC54 (형광펜 밑줄·포커스).
+   글꼴 Pretendard. 숫자는 모두 고정폭(tabular). */
 :root {
-  --paper: #f6f3ea;
-  --card: #fffdf8;
-  --ink: #1c1b18;
-  --muted: #77736a;
-  --line: #e2ddd0;
-  --soft: #efebe0;
-  --hi: #f2c14e;
-  --hi-soft: #fbedc4;
-  --pen: #d4412b;
-  --good: #2e7d5b;
-  --miss: #a8741c;
+  --accent: #0c2790;
+  --accent-dark: #081b66;
+  --accent-2: #f2cc54;
+  --accent-2-soft: #fbefc7;
+  --paper: #f6f4ee;
+  --card: #fffefb;
+  --ink: #17181c;
+  --muted: #6f6f78;
+  --line: #e1dfd8;
+  --soft: #eeece5;
+  --hi: var(--accent-2);
+  --hi-soft: var(--accent-2-soft);
+  --pen: var(--accent);
+  --good: var(--accent);
+  --miss: #8a7b62;
   --radius: 14px;
   --shadow: 0 1px 0 rgba(28, 27, 24, 0.04), 0 8px 24px -12px rgba(28, 27, 24, 0.18);
 }
@@ -37,18 +42,18 @@ button, input { font: inherit; color: inherit; }
 .title { font-size: 1.7rem; letter-spacing: -0.03em; margin: 18px 0 8px; }
 .muted { color: var(--muted); }
 .eyebrow { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-.eyebrow.light { color: #bdb8ab; }
+.eyebrow.light { color: var(--accent-2); }
 .note { color: var(--muted); font-size: 0.8rem; margin: -6px 0 0; }
 .alert { background: #fbe9e4; color: #8c2a1a; border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; margin-bottom: 16px; }
-.toast { background: var(--ink); color: var(--paper); border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; align-self: center; margin: 0; }
+.toast { background: var(--accent); color: #fff; border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; align-self: center; margin: 0; }
 
 .btn {
   border: 1px solid var(--ink); background: transparent; border-radius: 12px; padding: 13px 20px;
   font-weight: 700; cursor: pointer; transition: transform .06s ease, background .15s ease;
 }
 .btn:active:not(:disabled) { transform: translateY(1px); }
-.btn.primary { background: var(--ink); color: var(--paper); }
-.btn.primary:hover:not(:disabled) { background: #000; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--accent-dark); }
 .btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .btn.wide { width: 100%; }
 .link { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 0.88rem; }
@@ -62,10 +67,11 @@ button, input { font: inherit; color: inherit; }
   cursor: pointer; transition: border-color .15s, background .15s;
 }
 .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.drop.drag, .drop:hover { border-color: var(--ink); }
+.drop.drag, .drop:hover { border-color: var(--accent); background: #fff; }
 .drop.busy { border-style: solid; border-color: var(--hi); }
 .drop-icon {
-  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; border: 1.5px solid var(--ink);
+  color: var(--accent); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; border: 1.5px solid var(--accent);
+  box-shadow: 3px 3px 0 var(--accent-2);
   border-radius: 6px; padding: 10px 8px 4px; margin-bottom: 6px; position: relative;
 }
 .drop-main { font-weight: 800; font-size: 1.15rem; }
@@ -73,16 +79,16 @@ button, input { font: inherit; color: inherit; }
 .small-file { color: var(--muted); font-size: 0.82rem; }
 .small-file input { display: block; margin: 6px auto 0; font-size: 0.8rem; max-width: 100%; }
 
-.pocket { background: var(--ink); color: var(--paper); border-radius: 16px; padding: 18px 20px 14px; text-align: left; }
+.pocket { background: var(--accent); color: #fff; border-radius: 16px; padding: 18px 20px 14px; text-align: left; }
 .pocket ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
 .pocket li { display: flex; justify-content: space-between; gap: 12px; }
 .pocket li b { font-variant-numeric: tabular-nums; }
-.pocket-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #4a4741; color: #bdb8ab; font-size: 0.82rem; }
+.pocket-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,.3); color: rgba(255,255,255,.75); font-size: 0.82rem; }
 
 /* ②·④ 목표 / 결과 */
 .kept { text-align: center; margin: 0 0 22px; }
 .kept-num {
-  font-size: 2.8rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.15;
+  color: var(--accent); font-size: 2.8rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.15;
   display: inline-block; padding: 0 6px; background: linear-gradient(transparent 60%, var(--hi-soft) 60%);
 }
 .kept-lbl { font-weight: 700; margin-top: 2px; }
@@ -114,7 +120,8 @@ button, input { font: inherit; color: inherit; }
   width: 30px; height: 22px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer;
   font-size: 0.62rem; line-height: 1; display: grid; place-items: center;
 }
-.arrows button:hover:not(:disabled) { border-color: var(--ink); }
+.arrows button { color: var(--accent); }
+.arrows button:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-2-soft); }
 .arrows button:disabled { opacity: 0.3; cursor: not-allowed; }
 .save-amt { font-weight: 800; color: var(--good); white-space: nowrap; }
 .evidence { margin-top: 4px; font-weight: 400; }
@@ -132,21 +139,20 @@ button, input { font: inherit; color: inherit; }
 }
 .forecast { display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
 .forecast s { color: var(--muted); }
-.forecast b { font-size: 1.3rem; letter-spacing: -0.02em; }
+.forecast b { font-size: 1.3rem; letter-spacing: -0.02em; color: var(--accent); }
 
 /* ⑤·⑥ 배지 */
-.badges { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; margin: 8px 0 10px; }
-.badges.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
-.badge-mark { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.ring {
-  width: 112px; height: 112px; border-radius: 50%; border: 3px solid var(--pen); color: var(--pen);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-8deg);
-  background: radial-gradient(circle, var(--card) 62%, var(--hi-soft) 63%);
-  box-shadow: inset 0 0 0 5px var(--card), inset 0 0 0 6.5px var(--pen);
-}
-.ring .m { font-size: 0.85rem; font-weight: 700; }
-.ring .c { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.03em; }
-.cap { font-size: 0.86rem; font-weight: 700; }
+.badges { display: flex; justify-content: center; gap: 18px 22px; flex-wrap: wrap; margin: 4px 0 12px; }
+.badges.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+.wide-center { max-width: 640px; }
+.badge-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 140px; justify-self: center;
+  animation: pop .45s cubic-bezier(.2, .9, .3, 1.3) both; }
+.badge-card svg { filter: drop-shadow(0 6px 10px rgba(12, 39, 144, .18)); }
+.badge-card.locked svg { filter: none; }
+.cap { font-size: 0.82rem; font-weight: 700; line-height: 1.35; }
+.badge-card.locked .cap { color: var(--muted); font-weight: 500; }
+@keyframes pop { from { opacity: 0; transform: scale(.7) rotate(-6deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .badge-card { animation: none; } }
 
 .foot { margin-top: 44px; text-align: center; color: var(--muted); font-size: 0.78rem; }
 
