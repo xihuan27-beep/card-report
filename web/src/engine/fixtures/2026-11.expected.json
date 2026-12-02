@@ -1,0 +1,64 @@
+{
+ "total": 677000,
+ "billing_month": "2026-12",
+ "warnings": [],
+ "actions": [
+  {
+   "id": "cat:배달",
+   "text": "배달 18.6만 원 → 10.6만 원 이하로",
+   "saving": 80000,
+   "rule": {
+    "metric": "amount",
+    "category": "배달",
+    "max": 106000,
+    "baseline": 186000
+   }
+  },
+  {
+   "id": "cat:카페",
+   "text": "카페 6.7만 원 → 4.3만 원 이하로",
+   "saving": 24100,
+   "rule": {
+    "metric": "amount",
+    "category": "카페",
+    "max": 43000,
+    "baseline": 67100
+   }
+  },
+  {
+   "id": "sub:유튜브프리미엄",
+   "text": "유튜브프리미엄 구독 1.5만 원 → 해지",
+   "saving": 14900,
+   "rule": {
+    "metric": "absent",
+    "merchant": "유튜브프리미엄",
+    "max": 0,
+    "baseline": 14900
+   }
+  }
+ ],
+ "findings": [
+  "cat:배달",
+  "cat:카페",
+  "sub:유튜브프리미엄",
+  "cat:편의점"
+ ],
+ "next_total": 733050,
+ "grading": [
+  {
+   "id": "cat:배달",
+   "status": "못 지킴",
+   "actual": 186000
+  },
+  {
+   "id": "cat:카페",
+   "status": "지킴",
+   "actual": 67100
+  },
+  {
+   "id": "sub:넷플릭스",
+   "status": "지킴",
+   "actual": 0
+  }
+ ]
+}

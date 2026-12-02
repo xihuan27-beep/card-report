@@ -1,0 +1,49 @@
+{
+ "total": 806100,
+ "billing_month": "2026-11",
+ "warnings": [],
+ "actions": [
+  {
+   "id": "cat:배달",
+   "text": "배달 22.7만 원 → 12.6만 원 이하로",
+   "saving": 101000,
+   "rule": {
+    "metric": "amount",
+    "category": "배달",
+    "max": 126000,
+    "baseline": 227000
+   }
+  },
+  {
+   "id": "cat:카페",
+   "text": "카페 13.4만 원 → 7.9만 원 이하로",
+   "saving": 55200,
+   "rule": {
+    "metric": "amount",
+    "category": "카페",
+    "max": 79000,
+    "baseline": 134200
+   }
+  },
+  {
+   "id": "sub:넷플릭스",
+   "text": "넷플릭스 구독 1.7만 원 → 해지",
+   "saving": 17000,
+   "rule": {
+    "metric": "absent",
+    "merchant": "넷플릭스",
+    "max": 0,
+    "baseline": 17000
+   }
+  }
+ ],
+ "findings": [
+  "cat:배달",
+  "cat:카페",
+  "sub:넷플릭스",
+  "sub:유튜브프리미엄",
+  "cat:편의점"
+ ],
+ "next_total": 806100,
+ "grading": null
+}
