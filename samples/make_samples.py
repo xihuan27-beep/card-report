@@ -73,4 +73,11 @@ if __name__ == "__main__":
     nov_inst = [(date(2026, 9, 2), "삼성전자 디지털프라자", 1200000, "3/6", 200000)]
     draw(HERE / "statement_2026-11.pdf", "가상카드 2026년 12월 청구 명세서",
          "이용기간 2026.11.01 ~ 2026.11.30", nov_rows, nov_inst)
+    # 12월: 배달을 주말 하루만, 카페는 사흘에 한 번, 유튜브 해지 — 시연에서 두 번째 채점용
+    dec_rows = [r for r in month_rows(2026, 12, True, 3, [],
+                                      [(date(2026, 12, 18), "을지로 노가리집", 45000)])
+                if not (r[1] == "배달의민족" and r[0].weekday() == 6)]
+    dec_inst = [(date(2026, 9, 2), "삼성전자 디지털프라자", 1200000, "4/6", 200000)]
+    draw(HERE / "statement_2026-12.pdf", "가상카드 2027년 1월 청구 명세서",
+         "이용기간 2026.12.01 ~ 2026.12.31", dec_rows, dec_inst)
     print("created", *HERE.glob("statement_*.pdf"))

@@ -53,20 +53,31 @@ def test_last_installment_not_forecast():
     assert forecast.forecast_next(s)["installments"] == []
 
 
-def test_grading_count_and_absent():
+def test_grading_by_amount_and_absent():
     prev = [
-        {"id": "a", "text": "배달", "rule": {"metric": "count", "category": "배달", "max": 2, "baseline": 5}},
-        {"id": "b", "text": "넷플", "rule": {"metric": "absent", "merchant": "넷플릭스"}},
-        {"id": "c", "text": "심야", "rule": {"metric": "count", "late_night": True, "max": 1, "baseline": 4}},
+        {"id": "a", "text": "배달", "plan": "배달앱 열고 싶으면 → 냉동실 먼저",
+         "rule": {"metric": "amount", "category": "배달", "max": 40000, "baseline": 100000}},
+        {"id": "b", "text": "넷플", "rule": {"metric": "absent", "merchant": "넷플릭스", "max": 0, "baseline": 17000}},
+        {"id": "c", "text": "심야", "rule": {"metric": "amount", "late_night": True, "max": 1, "baseline": 4}},
         {"id": "d", "text": "skip", "approved": False, "rule": {"metric": "absent", "merchant": "x"}},
     ]
     s = Statement([_tx(date(2026, 11, 1), "배민", 20000, "배달"),
                    _tx(date(2026, 11, 2), "배민", 20000, "배달"),
                    _tx(date(2026, 11, 3), "넷플릭스", 17000, "구독")])
     g = actions.grade(prev, s)
-    status = {r["id"]: r["status"] for r in g["results"]}
-    assert status == {"a": "지킴", "b": "못 지킴", "c": "판정 불가"}
-    assert g["score"] == "1/2"
+    by_id = {r["id"]: r for r in g["results"]}
+    assert {k: r["status"] for k, r in by_id.items()} == {"a": "지킴", "b": "못 지킴", "c": "판정 불가"}
+    assert by_id["a"]["actual"] == 40000 and by_id["a"]["saved"] == 60000
+    assert by_id["a"]["plan"].startswith("배달앱")
+    assert g["score"] == "1/2" and g["saved_total"] == 60000
+
+
+def test_amount_targets_are_baseline_minus_saving():
+    days = [date(2026, 10, d) for d in range(1, 29)]
+    s = Statement([_tx(d, "스벅", 5000, "카페") for d in days])
+    f = next(f for f in patterns.find_issues(s) if f.category == "카페")
+    assert f.target["metric"] == "amount"
+    assert f.target["max"] == f.amount - f.saving and f.target["baseline"] == f.amount
 
 
 def test_actions_are_distinct_categories():

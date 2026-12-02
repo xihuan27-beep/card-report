@@ -1,4 +1,6 @@
 pdfplumber>=0.11
 requests>=2.31
+streamlit>=1.51
+pandas>=2.0
 reportlab>=4.0   # 가상 샘플 명세서 생성용
 pytest>=8.0
