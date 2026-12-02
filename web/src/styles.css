@@ -1,4 +1,4 @@
-/* 카드 약속 — 색 비율: 노랑이 바탕(면), 남색이 글자·핵심 숫자·주요 버튼(대비), 크림이 카드(여백).
+/* 카드 약속 — 흰 바탕. 남색은 글자·핵심 숫자·주요 버튼, 노랑은 핵심 표시(형광펜·칩·약속 버튼), 크림은 카드.
    강조 1순위 #0C2790 · 강조 2순위 #F2CC54 · 크림 #FBF7E6. 글꼴 Pretendard. 숫자는 고정폭. */
 :root {
   --navy: #0c2790;
@@ -11,17 +11,14 @@
   --cream: #fbf7e6;
   --cream-2: #f4eed4;
   --radius: 16px;
-  --shadow: 0 1px 0 rgba(12, 39, 144, 0.06), 0 14px 30px -18px rgba(12, 39, 144, 0.45);
-  /* 잔잔한 종이 질감 */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.4  0 0 0 0 0  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --shadow: 0 1px 0 rgba(12, 39, 144, 0.05), 0 12px 28px -20px rgba(12, 39, 144, 0.35);
 }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; color: var(--navy);
-  background: var(--grain), radial-gradient(120% 80% at 20% 0%, #f6d567 0%, var(--yellow) 55%, var(--yellow-deep) 100%) fixed;
-  background-color: var(--yellow);
+  background: #fff;
   font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   font-size: 16px; line-height: 1.55; word-break: keep-all;
 }
@@ -49,7 +46,8 @@ button, input { font: inherit; color: inherit; }
   border: 2px solid var(--navy); background: var(--cream); color: var(--navy); border-radius: 12px; padding: 13px 20px;
   font-weight: 800; cursor: pointer; transition: transform .06s ease, background .15s ease;
 }
-.btn:hover:not(:disabled) { background: #fff; }
+.btn { background: #fff; }
+.btn:hover:not(:disabled) { background: var(--cream); }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn.primary { background: var(--navy); color: var(--cream); }
 .btn.primary:hover:not(:disabled) { background: var(--navy-dark); }
@@ -88,12 +86,13 @@ button, input { font: inherit; color: inherit; }
 
 /* ②·④ 목표 / 결과 */
 .kept { text-align: center; margin: 4px 0 22px; }
-.kept-num { font-size: 3.4rem; font-weight: 900; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.kept-num { font-size: 3.4rem; font-weight: 900; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1.1;
+  display: inline-block; padding: 0 8px; background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 90%, transparent 90%); }
 .kept-lbl { font-weight: 800; margin-top: 2px; }
 .sum-line { display: flex; justify-content: space-between; align-items: baseline; padding: 0 6px 10px; color: var(--navy-70); font-weight: 600; }
 .sum-line b { color: var(--navy); font-variant-numeric: tabular-nums; font-size: 1.1rem; font-weight: 900; }
 
-.table { background: var(--cream); border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px 18px; }
+.table { background: var(--cream); border: 1px solid var(--cream-2); border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px 18px; }
 .thead, .trow { display: grid; grid-template-columns: 1.3fr 1.4fr 1.5fr 1fr; gap: 12px; align-items: center; }
 .thead { font-size: 0.75rem; color: var(--navy-70); font-weight: 700; padding: 12px 0 10px; border-bottom: 2px solid var(--navy); }
 .trow { padding: 16px 0; border-bottom: 1px solid var(--navy-12); align-items: start; }
@@ -107,7 +106,7 @@ button, input { font: inherit; color: inherit; }
 .result b { font-size: 0.9rem; align-self: flex-start; padding: 1px 10px 1px 8px; border-radius: 999px; }
 .result.ok b { background: var(--yellow); }
 .result.ok b::before { content: "○ "; }
-.result.miss b { background: var(--cream-2); color: var(--navy-70); }
+.result.miss b { background: #fff; border: 1px solid var(--navy-12); color: var(--navy-70); }
 .result span { font-size: 0.88rem; }
 .result em { font-style: normal; color: var(--navy-70); }
 .stepper { display: flex; align-items: center; gap: 8px; }
@@ -144,7 +143,7 @@ button, input { font: inherit; color: inherit; }
 
 /* ⑤·⑥ 배지 */
 .badges { display: flex; justify-content: center; gap: 18px 22px; flex-wrap: wrap; margin: 4px 0 12px; padding: 24px 8px;
-  border-radius: 24px; background: var(--cream); box-shadow: var(--shadow); }
+  border-radius: 24px; background: var(--cream); border: 1px solid var(--cream-2); }
 .badges.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
 .wide-center { max-width: 640px; }
 .badge-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 140px; justify-self: center;
