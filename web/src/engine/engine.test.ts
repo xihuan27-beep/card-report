@@ -18,7 +18,8 @@ describe("파이썬 엔진과 같은 결과 (가상 명세서 3개월 연속)", 
       expect(r.billingMonth).toBe(exp.billing_month);
       expect(r.warnings).toEqual(exp.warnings);
       expect(r.findings.map((f) => f.id)).toEqual(exp.findings);
-      expect(r.actions.map((a) => ({ id: a.id, text: a.text, saving: a.expectedSaving, rule: a.rule }))).toEqual(exp.actions);
+      // 약속 고르기는 첫 달만 비교 (이후 달은 TS가 같은 항목을 이어가고, 파이썬은 매달 새로 고름)
+      if (!prev) expect(r.actions.map((a) => ({ id: a.id, text: a.text, saving: a.expectedSaving, rule: a.rule }))).toEqual(exp.actions);
       expect(r.forecast.nextTotal).toBe(exp.next_total);
       expect(r.grading?.results.map((g) => ({ id: g.id, status: g.status, actual: g.actual })) ?? null).toEqual(exp.grading);
       prev = r;
@@ -60,6 +61,19 @@ const tx = (date: string, merchant: string, amount: number, category: string, ex
 const stmt = (transactions: Transaction[]): Statement =>
   ({ transactions, billingMonth: null, periodStart: null, periodEnd: null, statedTotal: null, warnings: [] });
 
+describe("약속 이어가기", () => {
+  it("같은 카테고리로 이어가고, 지켜낸 금액은 약속했던 금액만 센다", () => {
+    const m10 = analyze({ kind: "pdf-text", text: read("2026-10.txt") });
+    expect(m10.actions.map((a) => a.id)).toEqual(["cat:배달", "cat:카페", "cat:편의점"]);
+    const m11 = analyze({ kind: "pdf-text", text: read("2026-11.txt") }, m10);
+    expect(m11.actions.map((a) => a.id)).toEqual(["cat:배달", "cat:카페", "cat:편의점"]);
+    const g = m11.grading!;
+    const promisedKept = g.results.filter((r) => r.status === "지킴").reduce((s, r) => s + (r.baseline - r.target), 0);
+    expect(g.keptAmount).toBe(promisedKept);
+    for (const a of m11.actions) if (a.rule.metric === "amount") expect(a.rule.max).toBeLessThanOrEqual(a.rule.baseline);
+  });
+});
+
 describe("채점 (금액)", () => {
   it("목표 이하면 지킴, 해지는 결제가 없어야 지킴, 시각 없으면 판정 불가", () => {
     const prev: Action[] = [
@@ -72,7 +86,7 @@ describe("채점 (금액)", () => {
       tx("2026-11-03", "넷플릭스", 17000, "구독")]));
     expect(g.results.map((r) => r.status)).toEqual(["지킴", "못 지킴", "판정 불가"]);
     expect(g.results[0]).toMatchObject({ actual: 40000, saved: 60000, plan: "만약 x → 대신 y" });
-    expect([g.kept, g.judged, g.savedTotal]).toEqual([1, 2, 60000]);
+    expect([g.kept, g.judged, g.savedTotal, g.keptAmount]).toEqual([1, 2, 60000, 60000]);
   });
 
   it("할부 승계분은 패턴 분석에서 빠진다", () => {

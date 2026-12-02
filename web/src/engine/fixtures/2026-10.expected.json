@@ -26,14 +26,14 @@
    }
   },
   {
-   "id": "sub:넷플릭스",
-   "text": "넷플릭스 구독 1.7만 원 → 해지",
-   "saving": 17000,
+   "id": "cat:편의점",
+   "text": "편의점 1.9만 원 → 1만 원 이하로",
+   "saving": 9200,
    "rule": {
-    "metric": "absent",
-    "merchant": "넷플릭스",
-    "max": 0,
-    "baseline": 17000
+    "metric": "amount",
+    "category": "편의점",
+    "max": 10000,
+    "baseline": 19200
    }
   }
  ],

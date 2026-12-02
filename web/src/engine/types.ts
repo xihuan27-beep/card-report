@@ -54,14 +54,16 @@ export interface GradeRow {
   baseline: number;
   actual: number;
   target: number;
-  saved: number;
+  saved: number;    // 지난달 − 이번 달 (음수면 더 씀)
+  promised: number; // 지난달 − 목표 (약속했던 금액)
 }
 
 export interface Grading {
   results: GradeRow[];
   kept: number;
   judged: number;
-  savedTotal: number;
+  savedTotal: number;  // 약속한 항목 전체의 지난달 대비 변화 (참고용)
+  keptAmount: number;  // 지켜낸 금액: 지킨 약속의 (지난달 − 목표) 합
 }
 
 export interface Forecast {

@@ -26,14 +26,14 @@
    }
   },
   {
-   "id": "sub:유튜브프리미엄",
-   "text": "유튜브프리미엄 구독 1.5만 원 → 해지",
-   "saving": 14900,
+   "id": "cat:편의점",
+   "text": "편의점 1.9만 원 → 1만 원 이하로",
+   "saving": 9200,
    "rule": {
-    "metric": "absent",
-    "merchant": "유튜브프리미엄",
-    "max": 0,
-    "baseline": 14900
+    "metric": "amount",
+    "category": "편의점",
+    "max": 10000,
+    "baseline": 19200
    }
   }
  ],
@@ -56,9 +56,9 @@
    "actual": 67100
   },
   {
-   "id": "sub:넷플릭스",
-   "status": "지킴",
-   "actual": 0
+   "id": "cat:편의점",
+   "status": "못 지킴",
+   "actual": 19200
   }
  ]
 }

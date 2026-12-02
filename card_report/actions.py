@@ -13,9 +13,9 @@ N_ACTIONS = 3
 
 
 def pick_actions(findings: list[Finding], n: int = N_ACTIONS) -> list[dict]:
-    """절감액 큰 순으로 고르되, 같은 카테고리를 두 번 고르지 않는다."""
+    """절감액 큰 순으로 카테고리 단위 약속을 고른다 (구독·요일·심야 항목은 화면을 단순하게 하려고 제외)."""
     chosen, used_cats = [], set()
-    for f in findings:
+    for f in (f for f in findings if f.kind == "category_amount"):
         key = f.category or f.kind
         if key in used_cats:
             continue

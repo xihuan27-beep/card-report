@@ -108,10 +108,10 @@ export function findIssues(s: Statement): Finding[] {
   return findings.sort((a, b) => b.saving - a.saving);
 }
 
-/** 절감액 큰 순으로 고르되 같은 카테고리를 두 번 고르지 않는다. */
+/** 절감액 큰 순으로 카테고리 단위 약속 3개를 고른다 (구독·요일·심야 항목은 화면을 단순하게 하려고 제외). */
 export function pickActions(findings: Finding[], n = N_ACTIONS): Action[] {
   const chosen: Action[] = [], used = new Set<string>();
-  for (const f of findings) {
+  for (const f of findings.filter((f) => f.kind === "category_amount")) {
     const key = f.category ?? f.kind;
     if (used.has(key)) continue;
     chosen.push({ id: f.id, text: f.title, expectedSaving: f.saving, rule: f.target,
@@ -159,8 +159,9 @@ export function grade(prevActions: Action[], s: Statement): Grading {
   const results: Grading["results"] = prevActions.map((a) => {
     const r = a.rule;
     const head = { id: a.id, text: a.text, plan: a.plan };
+    const promised = r.baseline - r.max;
     if (r.metric === "amount" && r.lateNight && !hasTime)
-      return { ...head, status: "판정 불가", detail: "이번 명세서에 결제 시각이 없음", baseline: r.baseline, actual: 0, target: r.max, saved: 0 };
+      return { ...head, status: "판정 불가", detail: "이번 명세서에 결제 시각이 없음", baseline: r.baseline, actual: 0, target: r.max, saved: 0, promised };
     const actual = measure(r, s);
     const ok = actual <= r.max;
     let detail: string;
@@ -170,11 +171,40 @@ export function grade(prevActions: Action[], s: Statement): Grading {
       if (r.weekdays?.length) where = r.weekdays.map((d) => WEEKDAYS[d]).join("/") + " " + where;
       detail = `${where} ${won(r.baseline)} → ${won(actual)} (목표 ${won(r.max)} 이하)`;
     }
-    return { ...head, status: ok ? "지킴" : "못 지킴", detail, baseline: r.baseline, actual, target: r.max, saved: r.baseline - actual };
+    return { ...head, status: ok ? "지킴" : "못 지킴", detail, baseline: r.baseline, actual, target: r.max, saved: r.baseline - actual, promised };
   });
   const judged = results.filter((r) => r.status !== "판정 불가");
-  return { results, kept: judged.filter((r) => r.status === "지킴").length, judged: judged.length,
-    savedTotal: judged.reduce((a, r) => a + r.saved, 0) };
+  const kept = judged.filter((r) => r.status === "지킴");
+  return { results, kept: kept.length, judged: judged.length,
+    savedTotal: judged.reduce((a, r) => a + r.saved, 0),
+    keptAmount: kept.reduce((a, r) => a + r.promised, 0) };
+}
+
+/**
+ * 지난달과 같은 카테고리로 약속을 이어간다.
+ * 이번 달 실제 지출이 새 기준선이 되고, 목표는 엔진 제안이 있으면 그것, 없으면 지난 목표(이번 달보다 크면 이번 달 금액).
+ */
+export function continueActions(prevActions: Action[], findings: Finding[], s: Statement): Action[] {
+  return prevActions.flatMap((a): Action[] => {
+    if (a.rule.metric !== "amount" || !a.rule.category) return [];
+    const cat = a.rule.category;
+    const items = spendingTx(s).filter((t) => t.category === cat);
+    const baseline = sum(items);
+    const f = findings.find((f) => f.id === `cat:${cat}`);
+    const target = f ? f.target.max : Math.min(a.rule.max, Math.floor(baseline / 1000) * 1000);
+    return [{
+      id: `cat:${cat}`, text: `${cat} ${wonShort(baseline)} → ${wonShort(target)} 이하로`,
+      expectedSaving: baseline - target, rule: { metric: "amount", category: cat, max: target, baseline },
+      basis: `${items.length}건 · ${baseline.toLocaleString("ko-KR")}원`,
+    }];
+  });
+}
+
+/** 카테고리별 근거 거래 (이어가는 약속은 findings에 없을 수 있어 따로 만든다) */
+export function evidenceFor(report: Report, category: string): string[] {
+  const items = report.transactions.filter((t) => t.category === category && t.amount > 0 &&
+    !(isInstallment(t) && (t.installmentNo ?? 1) > 1)).sort((a, b) => a.date.localeCompare(b.date));
+  return evidence(items, 50);
 }
 
 function categorySummary(s: Statement) {
@@ -204,7 +234,7 @@ export function analyze(input: Input, prev: Report | null = null, overrides: Rec
     findings,
     forecast,
     fixedMerchants: forecast.fixed.map((f) => f.merchant),
-    actions: pickActions(findings),
+    actions: prev?.actions.length ? continueActions(prev.actions, findings, stmt) : pickActions(findings),
     grading: prev ? grade(prev.actions, stmt) : null,
     forecastAccuracy: predicted
       ? { predicted, actual: sTotal, errorPct: Math.round(((sTotal - predicted) / sTotal) * 1000) / 10,

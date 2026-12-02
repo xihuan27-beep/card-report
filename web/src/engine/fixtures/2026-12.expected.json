@@ -55,9 +55,9 @@
    "actual": 42700
   },
   {
-   "id": "sub:유튜브프리미엄",
-   "status": "지킴",
-   "actual": 0
+   "id": "cat:편의점",
+   "status": "못 지킴",
+   "actual": 24000
   }
  ]
 }
